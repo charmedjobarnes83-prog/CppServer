@@ -15,7 +15,10 @@ int main() {
     serv_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
     serv_addr.sin_port = htons(8888);
 
-    errif(bind(sockfd, (sockaddr*)&serv_addr, sizeof(serv_addr)) == -1, "socket bind error");
+    int ret = bind(sockfd, (sockaddr*)&serv_addr, sizeof(serv_addr));
+    bool failed = (ret == -1);
+    errif(failed, "socket bind error");
+    //errif(bind(sockfd, (sockaddr*)&serv_addr, sizeof(serv_addr)) == -1, "socket bind error");
 
     errif(listen(sockfd, SOMAXCONN) == -1, "socket listen error");
     
