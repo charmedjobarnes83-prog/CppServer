@@ -16,12 +16,12 @@ void setnonblocking(int fd){
 }
 
 int main() {
-    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    int sockfd = socket(AF_INET, SOCK_STREAM, 0);//创建 IPv4 的通信端点
     errif(sockfd == -1, "socket create error");
 
     struct sockaddr_in serv_addr;
     bzero(&serv_addr, sizeof(serv_addr));
-    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_family = AF_INET;//提供 IPv4 格式的地址
     serv_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
     serv_addr.sin_port = htons(8888);
 
@@ -38,13 +38,13 @@ int main() {
     bzero(&ev, sizeof(ev));
     ev.data.fd = sockfd;
     ev.events = EPOLLIN | EPOLLET;
-    setnonblocking(sockfd);
-    epoll_ctl(epfd, EPOLL_CTL_ADD, sockfd, &ev);
+    setnonblocking(sockfd);//把socket设置为非阻塞模式，避免在accept时阻塞
+    epoll_ctl(epfd, EPOLL_CTL_ADD, sockfd, &ev);//登记到epoll树上，监听sockfd的可读事件
 
     while(true){
-        int nfds = epoll_wait(epfd, events, MAX_EVENTS, -1);
+        int nfds = epoll_wait(epfd, events, MAX_EVENTS, -1);//nfds表示返回了多少条就绪通知
         errif(nfds == -1, "epoll wait error");
-        for(int i = 0; i < nfds; ++i){
+        for(int i = 0; i < nfds; ++i){//遍历这些就绪通知
             if(events[i].data.fd == sockfd){        //新客户端连接
                 struct sockaddr_in clnt_addr;
                 bzero(&clnt_addr, sizeof(clnt_addr));

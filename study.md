@@ -41,5 +41,26 @@ accept() → clnt_sockfd ←── TCP 连接 ────────┘
 ```
 
 ## day02
-在day01的基础上，新增了客户端向服务端传数据的功能
-双向传输数据功能待添加
+在day01的基础上，新增了客户端向服务端传数据的功能<br>
+双向传输数据功能待添加:
+```
+双方均可收发的D:\zzx-project\c++\linux\socket\TCP_server  TCP_client
+server和client都各自有三个线程  主线程 收线程 发线程
+
+连接正常无数据时，read()/recv()会阻塞等待
+在此代码中，read()和recv()等价
+```
+```
+client 
+    sockfd:调用connect()连接服务端，之后用它和服务端通信(read/write)
+
+server
+    sockfd:调用bind()、listen()再交给accept()接收连接
+    clnt_sockfd:accept()返回新描述符，用于和客户端通信(read/write)
+```
+```
+client                              server
+sockfd  ←────── 收发数据 ──────→  clnt_sockfd
+                                  sockfd
+                              继续负责监听连接
+```
